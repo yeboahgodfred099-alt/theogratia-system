@@ -1,0 +1,123 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/production/Dockerfile
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-Theogratia Automation}
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+        VITE_REVERB_HOST: ${REVERB_HOST:-theo.clevawave.com}
+        VITE_REVERB_PORT: 443
+        VITE_REVERB_SCHEME: https
+    container_name: theogratia-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - theogratia_storage:/var/www/html/storage
+    networks:
+      - theogratia_internal
+      - postgres_net
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/production/Dockerfile.nginx
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-Theogratia Automation}
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+        VITE_REVERB_HOST: ${REVERB_HOST:-theo.clevawave.com}
+        VITE_REVERB_PORT: 443
+        VITE_REVERB_SCHEME: https
+    container_name: theogratia-nginx
+    restart: unless-stopped
+    depends_on:
+      - app
+    volumes:
+      - theogratia_storage:/var/www/html/storage:ro
+    networks:
+      - theogratia_internal
+      - traefik_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}"
+      - "traefik.http.routers.theogratia-web.rule=Host(`${APP_DOMAIN:-theo.clevawave.com}`)"
+      - "traefik.http.routers.theogratia-web.entrypoints=websecure"
+      - "traefik.http.routers.theogratia-web.tls=true"
+      - "traefik.http.routers.theogratia-web.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}"
+      - "traefik.http.routers.theogratia-web.priority=10"
+      - "traefik.http.services.theogratia-web.loadbalancer.server.port=80"
+
+  reverb:
+    build:
+      context: .
+      dockerfile: docker/production/Dockerfile
+    container_name: theogratia-reverb
+    restart: unless-stopped
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    env_file:
+      - .env
+    depends_on:
+      - app
+    volumes:
+      - theogratia_storage:/var/www/html/storage
+    networks:
+      - theogratia_internal
+      - postgres_net
+      - traefik_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}"
+      - "traefik.http.routers.theogratia-reverb.rule=Host(`${APP_DOMAIN:-theo.clevawave.com}`) && (PathPrefix(`/app`) || PathPrefix(`/apps`))"
+      - "traefik.http.routers.theogratia-reverb.entrypoints=websecure"
+      - "traefik.http.routers.theogratia-reverb.tls=true"
+      - "traefik.http.routers.theogratia-reverb.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}"
+      - "traefik.http.routers.theogratia-reverb.priority=20"
+      - "traefik.http.services.theogratia-reverb.loadbalancer.server.port=8080"
+
+  queue:
+    build:
+      context: .
+      dockerfile: docker/production/Dockerfile
+    container_name: theogratia-queue
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--queue=whatsapp,telegram,facebook,instagram,email,default", "--tries=3", "--timeout=120", "--sleep=3"]
+    env_file:
+      - .env
+    depends_on:
+      - app
+    volumes:
+      - theogratia_storage:/var/www/html/storage
+    networks:
+      - theogratia_internal
+      - postgres_net
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/production/Dockerfile
+    container_name: theogratia-scheduler
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    env_file:
+      - .env
+    depends_on:
+      - app
+    volumes:
+      - theogratia_storage:/var/www/html/storage
+    networks:
+      - theogratia_internal
+      - postgres_net
+
+volumes:
+  theogratia_storage:
+
+networks:
+  theogratia_internal:
+    driver: bridge
+  traefik_net:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik_default}
+  postgres_net:
+    external: true
+    name: ${POSTGRES_NETWORK:-postgres-age-pgvector_default}

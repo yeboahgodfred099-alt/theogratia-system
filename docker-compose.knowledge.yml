@@ -1,0 +1,23 @@
+services:
+  knowledge-db:
+    build:
+      context: ./docker/postgres-knowledge
+      dockerfile: Dockerfile
+    container_name: theogratia-knowledge-db
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: theogratia_knowledge
+      POSTGRES_USER: theogratia
+      POSTGRES_PASSWORD: theogratia_knowledge_pass
+    volumes:
+      - theogratia_knowledge_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U theogratia -d theogratia_knowledge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  theogratia_knowledge_data:

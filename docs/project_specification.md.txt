@@ -1,0 +1,1392 @@
+# MASTER PROJECT SPECIFICATION
+# AI-POWERED BUSINESS AUTOMATION & WORKFLOW MANAGEMENT PLATFORM
+
+## 1. PROJECT OVERVIEW
+
+We are building a comprehensive AI-powered business automation platform designed to automate customer communication, lead management, project intake and creative brief preparation.
+
+The system will consist of three major modules:
+
+1. Lead & Enquiry Automation
+2. Project Intake Automation
+3. Creative Brief Automation
+
+The platform will integrate with external communication services, AI providers and databases.
+
+The primary objective is to create a centralized management system where users can configure integrations, manage AI agents, monitor automated processes, receive customer enquiries, organise project information and prepare structured creative briefs.
+
+This must be a proper, scalable software application with a well-organised backend, database architecture and modern frontend.
+
+It must not be developed as a simple chatbot or a collection of disconnected forms.
+
+The system must be modular, maintainable, secure and extensible.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+The following technology stack has already been selected and must be respected throughout development.
+
+### Backend
+- Laravel 13
+- PHP 8.3+
+- Laravel Queues for background processing
+- Laravel Reverb for real-time communication
+- Laravel Events and Listeners where appropriate
+- Laravel Notifications where appropriate
+
+### Bridge
+- Inertia.js
+
+### Frontend
+- Vue 3
+- Tailwind CSS
+- Vite
+- TypeScript (optional but recommended)
+- A suitable Vue 3 component library (optional)
+
+### Database
+- PostgreSQL
+
+### Artificial Intelligence
+- OpenAI API
+- Configurable AI models
+- Independent AI agent configurations
+- Shared global AI defaults with channel-specific overrides
+
+### Development Environment
+- Development will be carried out using an IDE with AI coding assistance.
+- The implementation should follow Laravel conventions and established software engineering practices.
+- Code must be organised into clear modules and reusable services.
+
+---
+
+# 3. OVERALL SYSTEM ARCHITECTURE
+
+The application will have a centralized dashboard containing three major modules.
+
+## Module 1: Lead & Enquiry Automation
+
+Responsible for receiving, processing, responding to and storing incoming customer enquiries from different communication platforms.
+
+Supported integrations:
+
+- WhatsApp
+- Facebook Messenger
+- Instagram
+- Telegram
+- Email
+- OpenAI API
+- PostgreSQL
+
+Each communication platform must have its own independent automation pipeline.
+
+## Module 2: Project Intake Automation
+
+Responsible for capturing incoming project requests, collecting relevant project information and organising it into structured records.
+
+The objective is to ensure that all necessary information is available before a project begins.
+
+## Module 3: Creative Brief Automation
+
+Responsible for collecting creative requirements, project specifications, deadlines, reference materials and other creative assets.
+
+The system will organise the collected information into structured creative briefs for the Creative Lead.
+
+## Shared Infrastructure
+
+Although the modules perform different functions, they can use shared infrastructure where appropriate.
+
+Examples include:
+
+- Authentication and authorisation
+- Integration management
+- Secure credential storage
+- OpenAI service infrastructure
+- Global AI defaults
+- File and asset management
+- Notification services
+- Activity logging
+- Real-time broadcasting
+- Queue infrastructure
+
+Sharing infrastructure must not result in unwanted coupling between the modules.
+
+---
+
+# 4. MODULE 1 — LEAD & ENQUIRY AUTOMATION
+
+## 4.1 Purpose
+
+This module handles customer enquiries received through multiple communication platforms.
+
+An AI Customer Service & Support Agent will receive incoming messages, understand the customer's intentions, provide relevant responses and capture important customer information.
+
+The system should be capable of handling multiple conversations simultaneously.
+
+## 4.2 Independent Communication Automations
+
+THIS IS A CRITICAL ARCHITECTURAL REQUIREMENT.
+
+WhatsApp, Telegram, Facebook Messenger, Instagram and Email must each have their own independent automation pipeline.
+
+Do not build one generic message-processing automation that receives all platform messages and stores them in a shared messages table.
+
+Every channel must independently handle:
+
+1. Message reception.
+2. Webhook processing or email polling.
+3. Message validation.
+4. Contact identification.
+5. Conversation management.
+6. Message storage.
+7. AI processing.
+8. AI response generation.
+9. Outgoing message delivery.
+10. Delivery status updates.
+11. Error handling.
+12. Activity logging.
+
+The channels may use shared underlying services, but their operational workflows and channel-specific records must remain separate.
+
+### 4.3 WhatsApp Automation
+
+WhatsApp must have its own dedicated automation.
+
+Expected workflow:
+
+1. Customer sends a WhatsApp message.
+2. WhatsApp sends a webhook notification to the Laravel application.
+3. Laravel validates the webhook request.
+4. The application identifies the WhatsApp account and customer.
+5. The incoming message is processed through a WhatsApp-specific queue.
+6. Customer information is stored or updated in the WhatsApp contacts table.
+7. The incoming message is stored in the WhatsApp messages table.
+8. The WhatsApp AI agent retrieves the relevant conversation history and applicable instructions.
+9. The AI generates an appropriate response.
+10. The AI response is saved in the WhatsApp messages table.
+11. The response is delivered using the WhatsApp Business API.
+12. Delivery information is updated.
+13. Laravel Reverb broadcasts the conversation update to the frontend.
+
+Required database tables:
+
+- whatsapp_contacts
+- whatsapp_messages
+
+Additional supporting tables may be created when necessary, such as:
+
+- whatsapp_conversations
+- whatsapp_webhook_events
+- whatsapp_delivery_logs
+
+### 4.4 Telegram Automation
+
+Telegram must operate independently of WhatsApp.
+
+Expected workflow:
+
+1. Customer sends a Telegram message.
+2. Telegram sends an update to the configured webhook.
+3. Laravel validates and processes the update.
+4. Telegram-specific contact information is identified.
+5. The message is stored in the Telegram messages table.
+6. The Telegram AI agent processes the message.
+7. The generated response is saved in the Telegram messages table.
+8. The response is sent using the Telegram Bot API.
+9. Message delivery and processing statuses are updated.
+10. The frontend receives real-time updates through Reverb.
+
+Required tables:
+
+- telegram_contacts
+- telegram_messages
+
+Additional supporting tables may be created when necessary.
+
+### 4.5 Facebook Messenger Automation
+
+Facebook Messenger must have its own independent processing pipeline.
+
+It must handle:
+
+- Incoming Messenger webhooks.
+- Customer identification.
+- Contact storage.
+- Conversation management.
+- Message storage.
+- AI response generation.
+- Outgoing Messenger messages.
+- Delivery status updates.
+
+Required tables:
+
+- facebook_contacts
+- facebook_messages
+
+Additional supporting tables may be created when necessary.
+
+### 4.6 Instagram Automation
+
+Instagram must have its own independent processing pipeline.
+
+It must handle:
+
+- Incoming Instagram direct messages.
+- Customer identification.
+- Contact storage.
+- Conversation management.
+- Message storage.
+- AI response generation.
+- Outgoing Instagram messages.
+- Delivery status updates.
+
+Required tables:
+
+- instagram_contacts
+- instagram_messages
+
+Additional supporting tables may be created when necessary.
+
+### 4.7 Email Automation
+
+Email must have its own independent processing pipeline.
+
+It must support receiving, processing, storing and responding to emails.
+
+The integration should support the appropriate provider authentication mechanism, including OAuth 2.0 where applicable.
+
+Expected workflow:
+
+1. An email arrives.
+2. The system receives the email through a provider webhook, supported notification mechanism or scheduled polling process.
+3. Laravel identifies the sender and relevant email conversation.
+4. The email is stored in the email messages table.
+5. The sender is created or updated in the email contacts table.
+6. The Email AI Agent processes the email.
+7. The AI generates an appropriate response.
+8. The response is stored in the email messages table.
+9. The response is sent through the connected email provider.
+10. Email status and processing information are updated.
+11. The frontend receives real-time updates.
+
+Required tables:
+
+- email_contacts
+- email_messages
+
+Additional supporting tables may be created when necessary.
+
+---
+
+# 5. DATABASE ARCHITECTURE — CHANNEL SEPARATION
+
+Each communication platform must have its own database tables.
+
+The initial database structure should include:
+
+| Platform | Contacts | Messages |
+|---|---|---|
+| WhatsApp | whatsapp_contacts | whatsapp_messages |
+| Telegram | telegram_contacts | telegram_messages |
+| Facebook | facebook_contacts | facebook_messages |
+| Instagram | instagram_contacts | instagram_messages |
+| Email | email_contacts | email_messages |
+
+Each messages table must reference its corresponding contacts table.
+
+Messages should also support conversation identifiers so that multiple messages belonging to the same customer conversation can be organised correctly.
+
+### Recommended message fields
+
+Each platform will have its own appropriate message schema.
+
+Common fields may include:
+
+- id
+- contact_id
+- conversation_id
+- external_message_id
+- direction
+- message_type
+- message_content
+- media information
+- ai_generated
+- ai_model
+- delivery_status
+- processing_status
+- received_at
+- sent_at
+- created_at
+- updated_at
+
+Platform-specific fields should be included where required.
+
+For example, WhatsApp and Telegram have different message identifiers, sender information and message capabilities.
+
+Do not force all platforms into an identical schema if their APIs require different structures.
+
+### Important database rules
+
+1. WhatsApp messages must only be stored in WhatsApp-related tables.
+2. Telegram messages must only be stored in Telegram-related tables.
+3. Facebook messages must only be stored in Facebook-related tables.
+4. Instagram messages must only be stored in Instagram-related tables.
+5. Email messages must only be stored in Email-related tables.
+6. AI-generated responses must be stored alongside the corresponding platform's conversation messages.
+7. Contact records must remain channel-specific.
+8. External platform IDs must be stored to prevent duplicate processing.
+9. Appropriate foreign keys, indexes and database constraints must be implemented.
+10. Database migrations must be maintained through Laravel migrations.
+
+A shared generic message table must not replace these channel-specific message tables.
+
+A shared reporting layer may be introduced later, but it must not compromise the independent storage architecture.
+
+---
+
+# 6. INDEPENDENT AI AGENTS WITH SHARED GLOBAL DEFAULTS
+
+This is another critical architectural requirement.
+
+The system must use Option C:
+
+INDEPENDENT AI AGENTS WITH SHARED GLOBAL DEFAULTS.
+
+There must be a central AI configuration system, but every communication channel must have its own independent AI agent configuration.
+
+## 6.1 Global AI Configuration
+
+The system must have a central configuration area for default AI settings.
+
+This configuration can include:
+
+- Default OpenAI API connection.
+- Default AI model.
+- Default system instructions.
+- Default response behaviour.
+- Default temperature where supported.
+- Default maximum output tokens.
+- Default response language.
+- Default AI safety instructions.
+- Default fallback behaviour.
+
+These global settings provide initial configurations for the individual agents.
+
+## 6.2 Channel-Specific AI Agents
+
+Each communication channel must have its own AI agent.
+
+Required agents:
+
+- WhatsApp AI Agent.
+- Telegram AI Agent.
+- Facebook AI Agent.
+- Instagram AI Agent.
+- Email AI Agent.
+
+Each agent must have independent configuration settings.
+
+These settings should include:
+
+- Agent name.
+- Agent description.
+- System prompt.
+- Personality.
+- Tone of communication.
+- Instructions.
+- AI model selection.
+- Response behaviour.
+- Language preferences.
+- Response length preferences.
+- Model parameters.
+- Enable/disable status.
+- Additional channel-specific instructions.
+
+### 6.3 Inheritance Behaviour
+
+When a channel-specific setting has not been customised, the agent should inherit the corresponding global default.
+
+When a channel-specific setting is customised, the channel-specific value must take priority.
+
+Example:
+
+Global default:
+
+- Model: GPT model configured by administrator.
+- Tone: Professional.
+- Language: English.
+
+WhatsApp configuration:
+
+- Tone: Friendly and conversational.
+
+Telegram configuration:
+
+- Tone: Professional.
+- Language: English.
+
+Email configuration:
+
+- Tone: Formal.
+
+Changing the global tone should update channels that still inherit the global tone.
+
+It must not overwrite customised channel settings.
+
+### 6.4 Agent Independence
+
+The agents must not share conversation histories.
+
+The WhatsApp AI Agent must retrieve WhatsApp conversation history.
+
+The Telegram AI Agent must retrieve Telegram conversation history.
+
+The Email AI Agent must retrieve Email conversation history.
+
+The same applies to Facebook and Instagram.
+
+Each agent must use its own channel's:
+
+- Contact records.
+- Conversation history.
+- Message records.
+- System instructions.
+- Configuration overrides.
+
+The underlying AI service can be shared as reusable application infrastructure, but the agent configuration and conversation context must remain independent.
+
+### 6.5 AI Agent Management Interface
+
+The dashboard should provide a dedicated AI Agent Management section.
+
+Administrators should be able to:
+
+- View all available agents.
+- Open an individual agent.
+- Edit its system prompt.
+- Change its personality.
+- Change its model.
+- Configure response behaviour.
+- Preview or test the agent.
+- Enable or disable an agent.
+- Restore inherited global defaults.
+- View configuration inheritance.
+- Save configuration changes.
+
+Configuration changes to one agent must not unintentionally modify another agent.
+
+---
+
+# 7. INTEGRATION MANAGEMENT SYSTEM
+
+## 7.1 Purpose
+
+The system must provide a centralized Integration Management interface.
+
+Users must be able to connect external services directly from the frontend.
+
+They should not need to modify backend environment files or source code every time they want to connect an external service.
+
+The integration interface must support secure credential entry, connection testing, OAuth authorization and connection management.
+
+## 7.2 Required Integrations
+
+The initial integrations are:
+
+1. WhatsApp Business API.
+2. Facebook Messenger Platform.
+3. Instagram Messaging API.
+4. Telegram Bot API.
+5. Email provider integration.
+6. OpenAI API.
+7. PostgreSQL database connection.
+
+Each integration must have its own configuration form and validation process.
+
+## 7.3 Integration Configuration Interface
+
+The dashboard should contain:
+
+Settings → Integrations
+
+Every integration should display:
+
+- Service name.
+- Service description.
+- Connection status.
+- Configuration status.
+- Last successful connection.
+- Last connection error, if applicable.
+- Configure button.
+- Test connection button.
+- Disconnect button.
+
+Possible statuses:
+
+- Not Connected.
+- Configuration Required.
+- Pending Authorization.
+- Connected.
+- Connection Failed.
+- Expired.
+- Disabled.
+
+## 7.4 Credential Configuration
+
+When a user selects an integration, the system should display the appropriate configuration fields.
+
+Examples:
+
+### Email OAuth Integration
+
+Depending on the provider, fields may include:
+
+- OAuth Client ID.
+- OAuth Client Secret.
+- OAuth Redirect URL.
+- Authorization Endpoint.
+- Token Endpoint.
+- Required Scopes.
+- Provider selection.
+
+The user should be able to enter the Client ID and Client Secret through the frontend.
+
+The system should generate or display the appropriate OAuth Redirect URL.
+
+The redirect URL must also be registered with the external provider.
+
+After configuration, the user should be able to initiate the OAuth authorization process.
+
+The backend must securely handle the OAuth callback and token exchange.
+
+OAuth state validation and PKCE should be implemented where supported and appropriate.
+
+### WhatsApp Configuration
+
+Depending on the selected WhatsApp Business integration, fields may include:
+
+- Meta App ID.
+- Meta App Secret.
+- WhatsApp Business Account ID.
+- Phone Number ID.
+- Access Token.
+- Webhook Verify Token.
+- Webhook URL.
+
+### Facebook Configuration
+
+Depending on the Meta integration:
+
+- App ID.
+- App Secret.
+- Page ID.
+- Page Access Token.
+- Webhook Verify Token.
+- Required permissions.
+
+### Instagram Configuration
+
+Depending on the selected Instagram API setup:
+
+- App ID.
+- App Secret.
+- Instagram Account ID.
+- Access Token.
+- Webhook configuration.
+
+### Telegram Configuration
+
+Fields may include:
+
+- Bot Token.
+- Bot Username.
+- Webhook URL.
+- Webhook Secret Token.
+
+### OpenAI Configuration
+
+Fields may include:
+
+- OpenAI API Key.
+- Default Model.
+- Optional organization or project configuration where required.
+
+### PostgreSQL Configuration
+
+If the application is to connect to an external PostgreSQL database, fields may include:
+
+- Host.
+- Port.
+- Database Name.
+- Username.
+- Password.
+- SSL configuration.
+
+The application’s primary PostgreSQL connection should normally be established during deployment.
+
+If additional database connections are required, they should be managed as separate integration configurations.
+
+The application must never allow an arbitrary database connection form to expose unrestricted access to internal infrastructure.
+
+## 7.5 Secure Credential Storage
+
+THIS IS A NON-NEGOTIABLE REQUIREMENT.
+
+Credentials entered through the frontend must be handled securely.
+
+The implementation must follow these rules:
+
+1. Never expose API secrets in frontend JavaScript.
+2. Never store secrets in browser local storage.
+3. Never return full secrets through API responses.
+4. Encrypt sensitive credentials before database storage.
+5. Use Laravel's encryption facilities or an appropriate secure secret-management mechanism.
+6. Mask secret values in the interface.
+7. Ensure credentials are accessible only to authorised backend services.
+8. Implement appropriate access control.
+9. Support credential updates and rotation.
+10. Maintain secure audit records for configuration changes.
+11. Avoid logging passwords, API keys, OAuth secrets or access tokens.
+12. Ensure sensitive values are excluded from error messages.
+
+When a user opens an existing integration configuration, the interface should show that a credential is configured without displaying the original secret.
+
+Example:
+
+API Key: ••••••••••••••••
+
+The user can replace the credential without retrieving the old value.
+
+---
+
+# 8. MODULE 2 — PROJECT INTAKE AUTOMATION
+
+## 8.1 Purpose
+
+The Project Intake Automation module is responsible for capturing incoming project requests and organising the information needed to start a project.
+
+It should make the process of receiving and documenting new projects structured and consistent.
+
+The system should capture project information through an appropriate intake interface or configured intake workflow.
+
+## 8.2 Information Collection
+
+The system should support collecting information such as:
+
+- Client name.
+- Company or organisation.
+- Email address.
+- Phone number.
+- Project title.
+- Project category.
+- Project description.
+- Project objectives.
+- Scope of work.
+- Expected deliverables.
+- Budget.
+- Project deadline.
+- Priority.
+- Additional requirements.
+- Reference materials.
+- Supporting files.
+
+The exact intake fields should be configurable according to business requirements.
+
+## 8.3 Project Intake Workflow
+
+Expected workflow:
+
+1. A new project request is submitted.
+2. The system receives the submitted information.
+3. Required fields are validated.
+4. The project request is stored in PostgreSQL.
+5. Supporting files are stored securely.
+6. The request receives a unique reference number.
+7. The request is assigned an appropriate status.
+8. Relevant team members can review it.
+9. Missing information can be identified.
+10. The project can be marked ready for the next stage.
+
+## 8.4 Project Status Management
+
+Suggested statuses:
+
+- New.
+- Under Review.
+- Information Required.
+- Approved.
+- Rejected.
+- Ready to Start.
+- In Progress.
+- Completed.
+
+The system should maintain a record of status changes.
+
+## 8.5 Project Intake Dashboard
+
+The dashboard should display:
+
+- Total project requests.
+- New requests.
+- Pending reviews.
+- Requests requiring information.
+- Approved projects.
+- Recent submissions.
+- Project details.
+- Supporting attachments.
+- Status and assignment information.
+
+The system should be designed so that Module 2 can connect with Module 3 when a project requires creative work.
+
+---
+
+# 9. MODULE 3 — CREATIVE BRIEF AUTOMATION
+
+## 9.1 Purpose
+
+The Creative Brief Automation module collects and organises the information required by the Creative Lead before creative work begins.
+
+Its primary responsibility is to transform raw creative requirements into structured, usable creative briefs.
+
+## 9.2 Information Collection
+
+The system should support collecting:
+
+### Project Information
+- Project name.
+- Client information.
+- Project category.
+- Project description.
+- Project objectives.
+
+### Creative Requirements
+- Type of creative work.
+- Design requirements.
+- Brand guidelines.
+- Visual direction.
+- Preferred style.
+- Colour preferences.
+- Typography preferences.
+- Required dimensions.
+- Required formats.
+- Number of deliverables.
+
+### Reference Materials
+- Reference images.
+- Brand logos.
+- Existing designs.
+- Inspiration links.
+- Documents.
+- Videos.
+- Other supporting files.
+
+### Deadline Information
+- Start date.
+- First draft deadline.
+- Revision deadline.
+- Final delivery deadline.
+
+### Additional Instructions
+- Important notes.
+- Restrictions.
+- Special requirements.
+- Client preferences.
+- Other relevant information.
+
+## 9.3 Creative Brief Processing
+
+Expected workflow:
+
+1. Creative requirements are submitted.
+2. The system validates the information.
+3. Supporting files are uploaded and stored.
+4. The information is organised into structured fields.
+5. The system prepares a creative brief.
+6. The Creative Lead receives the brief.
+7. The Creative Lead can review and request clarification.
+8. The brief can be approved.
+9. The approved brief becomes the reference document for creative execution.
+
+## 9.4 Creative Brief Management
+
+The interface should support:
+
+- Creating briefs.
+- Viewing briefs.
+- Editing briefs.
+- Reviewing requirements.
+- Managing attachments.
+- Updating deadlines.
+- Assigning briefs.
+- Tracking brief status.
+- Approving briefs.
+- Maintaining revision history.
+
+Suggested statuses:
+
+- Draft.
+- Submitted.
+- Under Review.
+- Clarification Required.
+- Approved.
+- In Production.
+- Completed.
+
+## 9.5 Integration With Project Intake
+
+Where appropriate, Module 3 should be able to receive relevant information from Module 2.
+
+For example:
+
+A project is submitted through Project Intake.
+
+The project is approved.
+
+The system creates or initiates a corresponding Creative Brief.
+
+Relevant project information is carried forward to avoid asking the client or team to enter the same information again.
+
+However, the Project Intake and Creative Brief modules must remain separate functional modules with their own responsibilities and data structures.
+
+---
+
+# 10. FRONTEND APPLICATION STRUCTURE
+
+The frontend must be a professional, modern administrative dashboard built with Vue 3, Inertia.js and Tailwind CSS.
+
+The interface should be clean, intuitive, responsive and suitable for daily business operations.
+
+## 10.1 Main Navigation
+
+Recommended navigation:
+
+### Main Dashboard
+- Overview.
+- System activity.
+- Automation status.
+- Recent activity.
+
+### Module 1 — Lead & Enquiry
+- Overview.
+- WhatsApp.
+- Telegram.
+- Facebook Messenger.
+- Instagram.
+- Email.
+- Conversations.
+- Contacts.
+- AI Agents.
+- Automation Logs.
+
+### Module 2 — Project Intake
+- Overview.
+- Project Requests.
+- New Requests.
+- Pending Review.
+- Approved Projects.
+- Project Records.
+
+### Module 3 — Creative Brief
+- Overview.
+- All Briefs.
+- New Briefs.
+- Pending Review.
+- Approved Briefs.
+- Creative Assets.
+
+### AI Management
+- Global AI Settings.
+- Agent Management.
+- Agent Testing.
+- Model Configuration.
+
+### Integrations
+- WhatsApp.
+- Facebook.
+- Instagram.
+- Telegram.
+- Email.
+- OpenAI.
+- PostgreSQL.
+
+### Settings
+- User Management.
+- Roles and Permissions.
+- General Settings.
+- Notifications.
+- Security.
+- System Logs.
+
+The navigation is a proposed structure and may be refined as implementation progresses.
+
+## 10.2 Module Dashboard Requirements
+
+Every module should have its own dashboard.
+
+The dashboards should display relevant statistics, recent activity, statuses and shortcuts.
+
+Module-specific information must not be mixed unnecessarily.
+
+## 10.3 Conversation Management Interface
+
+Module 1 should have a dedicated conversation management interface.
+
+It should support:
+
+- Viewing conversations by channel.
+- Searching contacts.
+- Searching messages.
+- Opening individual conversations.
+- Viewing conversation history.
+- Sending manual responses where permitted.
+- Viewing AI-generated responses.
+- Identifying incoming and outgoing messages.
+- Viewing message timestamps.
+- Viewing media attachments.
+- Viewing delivery statuses.
+- Viewing AI processing statuses.
+- Assigning or escalating conversations where appropriate.
+
+The interface should update in real time through Laravel Reverb.
+
+WhatsApp conversations must be displayed using WhatsApp records.
+
+Telegram conversations must be displayed using Telegram records.
+
+The same rule applies to every other channel.
+
+---
+
+# 11. LARAVEL BACKEND ARCHITECTURE
+
+The backend should be organised into clear functional modules.
+
+A proposed structure:
+
+app/
+│
+├── Modules/
+│   │
+│   ├── LeadAutomation/
+│   │   │
+│   │   ├── WhatsApp/
+│   │   │   ├── Controllers/
+│   │   │   ├── Services/
+│   │   │   ├── Jobs/
+│   │   │   ├── Models/
+│   │   │   ├── Events/
+│   │   │   ├── Listeners/
+│   │   │   └── Webhooks/
+│   │   │
+│   │   ├── Telegram/
+│   │   ├── Facebook/
+│   │   ├── Instagram/
+│   │   ├── Email/
+│   │   │
+│   │   └── Shared/
+│   │       ├── AI/
+│   │       ├── Contracts/
+│   │       ├── Services/
+│   │       └── Support/
+│   │
+│   ├── ProjectIntake/
+│   │   ├── Controllers/
+│   │   ├── Services/
+│   │   ├── Jobs/
+│   │   ├── Models/
+│   │   └── Events/
+│   │
+│   └── CreativeBrief/
+│       ├── Controllers/
+│       ├── Services/
+│       ├── Jobs/
+│       ├── Models/
+│       └── Events/
+│
+├── Services/
+│   ├── Integrations/
+│   ├── AI/
+│   ├── Encryption/
+│   ├── Storage/
+│   └── Notifications/
+│
+├── Models/
+├── Events/
+├── Listeners/
+└── Providers/
+
+This is an architectural guide. The exact implementation should follow Laravel 13 conventions and avoid unnecessary complexity.
+
+## 11.1 Service Separation
+
+Each platform should have its own:
+
+- Webhook controller.
+- Message processing service.
+- Contact service.
+- Message repository or model layer.
+- Queue jobs.
+- Outgoing message service.
+- Error handling.
+- Integration configuration.
+
+Shared AI infrastructure can provide reusable functionality without combining channel-specific workflows.
+
+## 11.2 Queue Architecture
+
+Laravel Queues must handle time-consuming tasks.
+
+Suggested independent job categories:
+
+WhatsApp:
+- ProcessWhatsAppWebhook.
+- ProcessWhatsAppMessage.
+- GenerateWhatsAppAIResponse.
+- SendWhatsAppMessage.
+
+Telegram:
+- ProcessTelegramWebhook.
+- ProcessTelegramMessage.
+- GenerateTelegramAIResponse.
+- SendTelegramMessage.
+
+Facebook:
+- ProcessFacebookWebhook.
+- ProcessFacebookMessage.
+- GenerateFacebookAIResponse.
+- SendFacebookMessage.
+
+Instagram:
+- ProcessInstagramWebhook.
+- ProcessInstagramMessage.
+- GenerateInstagramAIResponse.
+- SendInstagramMessage.
+
+Email:
+- ProcessIncomingEmail.
+- GenerateEmailAIResponse.
+- SendEmailResponse.
+
+Queue names and worker allocation should allow independent monitoring and scaling of the channels.
+
+Jobs must support appropriate retries, backoff, failure handling and idempotency.
+
+A failed WhatsApp job must not prevent Telegram or Email jobs from processing.
+
+---
+
+# 12. REAL-TIME COMMUNICATION
+
+Laravel Reverb must provide real-time updates to the frontend.
+
+Examples:
+
+- New incoming message.
+- New AI response.
+- Message delivery status.
+- New customer contact.
+- New project submission.
+- Project status update.
+- New creative brief.
+- Brief approval.
+- Integration connection status.
+- Automation errors.
+
+Use Laravel broadcasting and appropriate private or authorised channels.
+
+The frontend must update relevant interface elements without requiring a page refresh.
+
+Reverb is the real-time application communication layer. It must not replace the external platform webhook mechanisms.
+
+---
+
+# 13. SECURITY AND ACCESS CONTROL
+
+Security must be considered throughout the entire application.
+
+Required considerations:
+
+- Secure authentication.
+- Role-based permissions.
+- Protected administrative routes.
+- Encrypted integration credentials.
+- Secure OAuth flows.
+- Webhook signature or authenticity validation.
+- Protection against duplicate webhook events.
+- Request validation.
+- Rate limiting.
+- Secure file uploads.
+- Private storage for sensitive files.
+- CSRF protection where applicable.
+- Secure session management.
+- Audit logging.
+- Appropriate database permissions.
+- Secret redaction in logs.
+- Protection against unauthorised access to conversations and customer records.
+
+API credentials must never be hardcoded into the frontend.
+
+The frontend must communicate with the Laravel backend for all sensitive integration operations.
+
+---
+
+# 14. SYSTEM RELIABILITY AND MONITORING
+
+The system should provide visibility into its operational status.
+
+Administrators should be able to monitor:
+
+- Integration connection status.
+- Incoming webhook activity.
+- Queue processing.
+- Failed jobs.
+- AI request failures.
+- API errors.
+- Message delivery failures.
+- OAuth authorization failures.
+- Database connectivity.
+- Recent automation activity.
+
+Failed messages should be identifiable and recoverable where appropriate.
+
+The system should prevent duplicate processing when platforms retry webhook deliveries.
+
+All important automation events should be logged without exposing sensitive customer data or credentials unnecessarily.
+
+---
+
+# 15. IMPORTANT DEVELOPMENT RULES
+
+The following rules must guide the entire implementation.
+
+1. Do not combine all communication channels into one message-processing pipeline.
+
+2. Do not store all communication platform messages in one generic messages table.
+
+3. Each platform must have its own contacts and messages tables.
+
+4. Each platform must have its own message-processing jobs and channel-specific services.
+
+5. Each platform must have its own independent AI agent configuration.
+
+6. Global AI defaults must be configurable centrally.
+
+7. Channel-specific AI settings must override global defaults without changing other agents.
+
+8. Each agent must retrieve only the appropriate channel conversation context.
+
+9. Integration credentials must be entered and managed through the frontend.
+
+10. Credentials must be encrypted and protected on the backend.
+
+11. OAuth authentication must be handled securely through Laravel.
+
+12. External platform integrations must use their official APIs and supported authentication methods.
+
+13. Long-running processes must use Laravel Queues.
+
+14. Real-time frontend updates must use Laravel Reverb.
+
+15. The three business modules must remain logically independent.
+
+16. Project Intake and Creative Brief may exchange relevant information through defined application services and events.
+
+17. All database changes must use migrations.
+
+18. All important operations must include validation and appropriate error handling.
+
+19. The application must follow Laravel 13, Vue 3 and Inertia.js best practices.
+
+20. Do not implement placeholder integrations and present them as working integrations.
+
+21. Do not claim a connection is successful until the backend has actually validated it.
+
+22. Do not introduce unnecessary architectural complexity.
+
+23. Design the system so additional communication platforms, AI providers and business modules can be added in the future.
+
+---
+
+# 16. EXPECTED DEVELOPMENT PHASES
+
+The project should be developed in controlled phases.
+
+### PHASE 1 — FOUNDATION
+
+- Initialise Laravel 13.
+- Configure PHP 8.3+.
+- Configure PostgreSQL.
+- Install and configure Inertia.js.
+- Configure Vue 3.
+- Configure Tailwind CSS.
+- Configure Vite.
+- Configure Laravel Reverb.
+- Configure queues.
+- Implement authentication.
+- Establish the main dashboard layout.
+- Establish application navigation.
+- Establish permissions and roles.
+
+### PHASE 2 — INTEGRATION MANAGEMENT
+
+- Build the Integration Management interface.
+- Implement secure credential storage.
+- Implement integration configuration records.
+- Implement connection validation.
+- Implement OAuth authorization infrastructure.
+- Implement connection testing.
+- Implement connection status management.
+- Implement webhook URL management.
+
+### PHASE 3 — AI INFRASTRUCTURE
+
+- Implement OpenAI integration.
+- Implement global AI defaults.
+- Implement AI agent management.
+- Implement channel-specific configurations.
+- Implement inheritance and override behaviour.
+- Implement agent testing.
+- Implement conversation context management.
+
+### PHASE 4 — MODULE 1
+
+Develop each channel independently.
+
+Recommended implementation order:
+
+1. WhatsApp.
+2. Telegram.
+3. Facebook Messenger.
+4. Instagram.
+5. Email.
+
+For each channel:
+
+- Implement integration configuration.
+- Implement webhook or email reception.
+- Implement channel-specific database tables.
+- Implement contacts management.
+- Implement messages management.
+- Implement independent queue jobs.
+- Implement AI processing.
+- Implement outgoing responses.
+- Implement real-time updates.
+- Implement error monitoring.
+- Test the complete workflow.
+
+### PHASE 5 — MODULE 2
+
+- Build project intake forms.
+- Implement project validation.
+- Implement project database structure.
+- Implement file uploads.
+- Implement project records.
+- Implement project status management.
+- Implement project dashboard.
+
+### PHASE 6 — MODULE 3
+
+- Build creative brief forms.
+- Implement creative requirements collection.
+- Implement asset management.
+- Implement structured brief generation.
+- Implement creative brief records.
+- Implement approval workflows.
+- Connect the module to Project Intake.
+
+### PHASE 7 — FINAL TESTING AND DEPLOYMENT
+
+- Test all integrations.
+- Test all independent channel workflows.
+- Test AI configuration inheritance.
+- Test credential security.
+- Test queue reliability.
+- Test Reverb broadcasts.
+- Test database integrity.
+- Test permissions.
+- Test failure recovery.
+- Optimise performance.
+- Prepare production deployment.
+
+---
+
+# 17. EXPECTED FINAL PRODUCT
+
+The completed application should be a centralized AI-powered business automation platform.
+
+An administrator should be able to:
+
+1. Log into the application.
+2. Access a professional dashboard.
+3. Connect WhatsApp, Facebook, Instagram, Telegram and Email.
+4. Enter integration credentials securely through the UI.
+5. Configure OpenAI.
+6. Manage PostgreSQL connections where applicable.
+7. Configure global AI defaults.
+8. Manage independent AI agents for each communication channel.
+9. Monitor incoming customer messages.
+10. View AI-generated responses.
+11. Manage channel-specific contacts and conversations.
+12. Monitor automation activity.
+13. Capture incoming project requests.
+14. Review and organise projects.
+15. Collect creative requirements.
+16. Generate and manage structured creative briefs.
+17. Monitor the entire system in real time.
+
+The application must be scalable, secure, modular and maintainable.
+
+---
+
+# 18. FINAL INSTRUCTIONS TO THE AI DEVELOPMENT ASSISTANT
+
+You are acting as the lead software architect and senior full-stack developer responsible for implementing this project.
+
+Your responsibility is to understand the complete business requirements and translate them into a production-quality Laravel and Vue application.
+
+Before implementing features:
+
+1. Inspect the existing project structure.
+2. Understand the existing codebase.
+3. Identify the current implementation state.
+4. Prepare an implementation plan.
+5. Identify database dependencies.
+6. Identify integration dependencies.
+7. Identify security requirements.
+
+Do not blindly generate the entire application in one operation.
+
+Develop the system incrementally, completing and testing each phase before moving to the next.
+
+Maintain consistency in:
+
+- Database naming.
+- Model naming.
+- Service organisation.
+- Queue architecture.
+- API structure.
+- Frontend components.
+- Integration management.
+- AI configuration.
+- Error handling.
+
+Do not silently change the agreed architecture.
+
+If a technical limitation requires an architectural adjustment, explain the limitation and propose a solution before implementing a major change.
+
+The most important architectural principles are:
+
+**INDEPENDENT CHANNEL AUTOMATIONS.**
+
+**CHANNEL-SPECIFIC DATABASE STORAGE.**
+
+**INDEPENDENT AI AGENTS WITH SHARED GLOBAL DEFAULTS.**
+
+**SECURE FRONTEND-BASED INTEGRATION CONFIGURATION.**
+
+**MODULAR BUSINESS AUTOMATION.**
+
+Build the application around these principles.
+
+The ultimate objective is to deliver a reliable, professional AI-powered business automation platform that can be expanded as the business grows.

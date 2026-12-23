@@ -1,0 +1,24 @@
+## Critical Architecture Rules
+
+1. WhatsApp, Telegram, Facebook, Instagram
+   and Email must have independent automation
+   pipelines.
+
+2. Each communication channel must have its
+   own contacts and messages database tables.
+
+3. Never store all channel messages in one
+   generic messages table.
+
+4. Each channel must have its own independent
+   AI agent configuration.
+
+5. Global AI defaults must be shared, but
+   channel-specific overrides must take priority.
+
+6. All integration credentials must be encrypted
+   and managed securely through the backend.
+
+7. Use Laravel Queues for background processing.
+
+8. Use Laravel Reverb for real-time updates.
