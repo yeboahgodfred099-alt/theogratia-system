@@ -1,8 +1,6 @@
 services:
   db:
-    build:
-      context: ./docker/postgres-knowledge
-      dockerfile: Dockerfile
+    image: postgres:16
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_DATABASE:-theogratia}
