@@ -53,19 +53,24 @@ Edit `.env` and fill in:
 
 ---
 
-## 5. Build, Start & Initialize Laravel
+## 5. Build & Start on VPS (Required if Docker Manager skips `build:`)
+If Hostinger Docker Manager does not run `docker compose build`, build the `app` and `nginx` images once on the VPS before clicking Deploy/Redeploy:
+
 ```bash
 cd /docker/theogratia
-docker compose -f docker-compose.prod.yml up -d --build
-
-# Generate APP_KEY (if empty in .env, copy output into .env APP_KEY= and recreate)
-docker compose -f docker-compose.prod.yml exec app php artisan key:generate --show
-
-# Run migrations and seed initial roles/admin user
-docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
-docker compose -f docker-compose.prod.yml exec app php artisan db:seed --force
-docker compose -f docker-compose.prod.yml exec app php artisan optimize
+bash scripts/vps-build-and-deploy.sh
 ```
+
+Or manually:
+```bash
+docker compose build app nginx
+docker compose up -d
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan db:seed --force
+docker compose exec app php artisan optimize
+```
+
+*(Alternatively, set `APP_IMAGE` and `NGINX_IMAGE` in `.env` to the prebuilt GHCR images produced by `.github/workflows/docker-images.yml`.)*
 
 ---
 
