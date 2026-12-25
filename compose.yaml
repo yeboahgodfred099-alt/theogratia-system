@@ -7,7 +7,7 @@ services:
         required: false
     environment:
       DB_CONNECTION: pgsql
-      DB_HOST: ${DB_HOST:-postgres-age-pgvector}
+      DB_HOST: ${DB_HOST:-postgres_age_pgvector}
       DB_PORT: ${DB_PORT:-5432}
     volumes:
       - app_storage:/var/www/html/storage
@@ -51,7 +51,7 @@ services:
         required: false
     environment:
       DB_CONNECTION: pgsql
-      DB_HOST: ${DB_HOST:-postgres-age-pgvector}
+      DB_HOST: ${DB_HOST:-postgres_age_pgvector}
       DB_PORT: ${DB_PORT:-5432}
     depends_on:
       app:
@@ -77,7 +77,7 @@ services:
         required: false
     environment:
       DB_CONNECTION: pgsql
-      DB_HOST: ${DB_HOST:-postgres-age-pgvector}
+      DB_HOST: ${DB_HOST:-postgres_age_pgvector}
       DB_PORT: ${DB_PORT:-5432}
     depends_on:
       app:
@@ -97,7 +97,7 @@ services:
         required: false
     environment:
       DB_CONNECTION: pgsql
-      DB_HOST: ${DB_HOST:-postgres-age-pgvector}
+      DB_HOST: ${DB_HOST:-postgres_age_pgvector}
       DB_PORT: ${DB_PORT:-5432}
     depends_on:
       app:
@@ -116,4 +116,4 @@ networks:
     driver: bridge
   postgres_net:
     external: true
-    name: ${POSTGRES_NETWORK:-postgres-age-pgvector_default}
+    name: ${POSTGRES_NETWORK:-app_net}
