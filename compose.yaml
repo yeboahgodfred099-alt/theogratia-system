@@ -1,22 +1,4 @@
 services:
-  db:
-    image: postgres:16
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_DATABASE:-theogratia}
-      POSTGRES_USER: ${DB_USERNAME:-theogratia}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - app_network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-theogratia} -d ${DB_DATABASE:-theogratia}"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 15s
-
   app:
     image: ${APP_IMAGE:-theogratia-app:latest}
     build:
@@ -34,15 +16,13 @@ services:
         required: false
     environment:
       DB_CONNECTION: pgsql
-      DB_HOST: db
-      DB_PORT: 5432
-    depends_on:
-      db:
-        condition: service_healthy
+      DB_HOST: ${DB_HOST:-postgres-age-pgvector}
+      DB_PORT: ${DB_PORT:-5432}
     volumes:
       - app_storage:/var/www/html/storage
     networks:
       - app_network
+      - postgres_net
     healthcheck:
       test: ["CMD-SHELL", "php-fpm -t || exit 1"]
       interval: 15s
@@ -89,17 +69,16 @@ services:
         required: false
     environment:
       DB_CONNECTION: pgsql
-      DB_HOST: db
-      DB_PORT: 5432
+      DB_HOST: ${DB_HOST:-postgres-age-pgvector}
+      DB_PORT: ${DB_PORT:-5432}
     depends_on:
-      db:
-        condition: service_healthy
       app:
         condition: service_healthy
     volumes:
       - app_storage:/var/www/html/storage
     networks:
       - app_network
+      - postgres_net
     healthcheck:
       test: ["CMD-SHELL", "php -r 'exit(@fsockopen(\"127.0.0.1\", 8080) ? 0 : 1);'"]
       interval: 15s
@@ -116,17 +95,16 @@ services:
         required: false
     environment:
       DB_CONNECTION: pgsql
-      DB_HOST: db
-      DB_PORT: 5432
+      DB_HOST: ${DB_HOST:-postgres-age-pgvector}
+      DB_PORT: ${DB_PORT:-5432}
     depends_on:
-      db:
-        condition: service_healthy
       app:
         condition: service_healthy
     volumes:
       - app_storage:/var/www/html/storage
     networks:
       - app_network
+      - postgres_net
 
   scheduler:
     image: ${APP_IMAGE:-theogratia-app:latest}
@@ -137,22 +115,23 @@ services:
         required: false
     environment:
       DB_CONNECTION: pgsql
-      DB_HOST: db
-      DB_PORT: 5432
+      DB_HOST: ${DB_HOST:-postgres-age-pgvector}
+      DB_PORT: ${DB_PORT:-5432}
     depends_on:
-      db:
-        condition: service_healthy
       app:
         condition: service_healthy
     volumes:
       - app_storage:/var/www/html/storage
     networks:
       - app_network
+      - postgres_net
 
 volumes:
-  postgres_data:
   app_storage:
 
 networks:
   app_network:
     driver: bridge
+  postgres_net:
+    external: true
+    name: ${POSTGRES_NETWORK:-postgres-age-pgvector_default}
