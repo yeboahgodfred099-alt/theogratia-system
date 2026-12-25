@@ -1,15 +1,6 @@
 services:
   app:
-    image: ${APP_IMAGE:-theogratia-app:latest}
-    build:
-      context: .
-      dockerfile: docker/production/Dockerfile
-      args:
-        VITE_APP_NAME: ${VITE_APP_NAME:-Theogratia Automation}
-        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-}
-        VITE_REVERB_HOST: ${VITE_REVERB_HOST:-localhost}
-        VITE_REVERB_PORT: ${VITE_REVERB_PORT:-443}
-        VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-https}
+    image: ${APP_IMAGE:-ghcr.io/yeboahgodfred099-alt/theogratia-app:latest}
     restart: unless-stopped
     env_file:
       - path: .env
@@ -31,16 +22,7 @@ services:
       start_period: 15s
 
   nginx:
-    image: ${NGINX_IMAGE:-theogratia-nginx:latest}
-    build:
-      context: .
-      dockerfile: docker/production/Dockerfile.nginx
-      args:
-        VITE_APP_NAME: ${VITE_APP_NAME:-Theogratia Automation}
-        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-}
-        VITE_REVERB_HOST: ${VITE_REVERB_HOST:-localhost}
-        VITE_REVERB_PORT: ${VITE_REVERB_PORT:-443}
-        VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-https}
+    image: ${NGINX_IMAGE:-ghcr.io/yeboahgodfred099-alt/theogratia-nginx:latest}
     restart: unless-stopped
     ports:
       - "${APP_BIND_IP:-127.0.0.1}:${APP_PORT:-8088}:80"
@@ -61,7 +43,7 @@ services:
       start_period: 15s
 
   reverb:
-    image: ${APP_IMAGE:-theogratia-app:latest}
+    image: ${APP_IMAGE:-ghcr.io/yeboahgodfred099-alt/theogratia-app:latest}
     restart: unless-stopped
     command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
     env_file:
@@ -87,7 +69,7 @@ services:
       start_period: 15s
 
   queue:
-    image: ${APP_IMAGE:-theogratia-app:latest}
+    image: ${APP_IMAGE:-ghcr.io/yeboahgodfred099-alt/theogratia-app:latest}
     restart: unless-stopped
     command: ["php", "artisan", "queue:work", "--queue=whatsapp,telegram,facebook,instagram,email,default", "--tries=3", "--timeout=120", "--sleep=3"]
     env_file:
@@ -107,7 +89,7 @@ services:
       - postgres_net
 
   scheduler:
-    image: ${APP_IMAGE:-theogratia-app:latest}
+    image: ${APP_IMAGE:-ghcr.io/yeboahgodfred099-alt/theogratia-app:latest}
     restart: unless-stopped
     command: ["php", "artisan", "schedule:work"]
     env_file:
